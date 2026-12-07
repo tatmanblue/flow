@@ -12,7 +12,7 @@ public static class MessageDialog
 {
     public static async Task<SaveChoice> AskSaveAsync(Window owner, string documentName)
     {
-        var result = await ShowAsync<SaveChoice?>(owner, "Unsaved changes",
+        SaveChoice? result = await ShowAsync<SaveChoice?>(owner, "Unsaved changes",
             $"Do you want to save the changes to \"{documentName}\"?",
             [("Save", SaveChoice.Save, true), ("Don't Save", SaveChoice.DontSave, false), ("Cancel", SaveChoice.Cancel, false)]);
         return result ?? SaveChoice.Cancel;
@@ -24,7 +24,7 @@ public static class MessageDialog
     private static Task<T> ShowAsync<T>(Window owner, string title, string message,
         (string Text, T Value, bool IsDefault)[] buttons)
     {
-        var dialog = new Window
+        Window dialog = new Window
         {
             Title = title,
             SizeToContent = SizeToContent.WidthAndHeight,
@@ -35,15 +35,15 @@ public static class MessageDialog
             WindowStartupLocation = WindowStartupLocation.CenterOwner,
         };
 
-        var buttonRow = new StackPanel
+        StackPanel buttonRow = new StackPanel
         {
             Orientation = Orientation.Horizontal,
             HorizontalAlignment = HorizontalAlignment.Right,
             Spacing = 8,
         };
-        foreach (var (text, value, isDefault) in buttons)
+        foreach ((string text, T value, bool isDefault) in buttons)
         {
-            var b = new Button { Content = text, MinWidth = 84, IsDefault = isDefault, HorizontalContentAlignment = HorizontalAlignment.Center };
+            Button b = new Button { Content = text, MinWidth = 84, IsDefault = isDefault, HorizontalContentAlignment = HorizontalAlignment.Center };
             if (text == "Cancel") b.IsCancel = true;
             b.Click += (_, _) => dialog.Close(value);
             buttonRow.Children.Add(b);

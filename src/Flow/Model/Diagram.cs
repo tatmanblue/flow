@@ -42,7 +42,7 @@ public sealed class Node
     public bool Contains(Point p)
     {
         if (!Bounds.Contains(p)) return false;
-        var c = Center;
+        Point c = Center;
         double a = Width / 2, b = Height / 2;
         double dx = (p.X - c.X) / a, dy = (p.Y - c.Y) / b;
         return Shape switch
@@ -71,7 +71,7 @@ public sealed class Diagram
 
     public Node? FindNode(Guid id)
     {
-        foreach (var n in Nodes)
+        foreach (Node n in Nodes)
             if (n.Id == id) return n;
         return null;
     }
@@ -87,10 +87,10 @@ public sealed class Diagram
 
     public static Diagram Deserialize(string json)
     {
-        var d = JsonSerializer.Deserialize<Diagram>(json, JsonOptions) ?? new Diagram();
+        Diagram d = JsonSerializer.Deserialize<Diagram>(json, JsonOptions) ?? new Diagram();
         d.Nodes ??= [];
         d.Edges ??= [];
-        foreach (var n in d.Nodes)
+        foreach (Node n in d.Nodes)
         {
             n.Text ??= "";
             n.Fill ??= "#FFFFFF";
@@ -98,22 +98,22 @@ public sealed class Diagram
             n.Height = Math.Max(n.Height, 20);
         }
         // Drop edges that point at nodes which no longer exist.
-        var ids = d.Nodes.Select(n => n.Id).ToHashSet();
+        HashSet<Guid> ids = d.Nodes.Select(n => n.Id).ToHashSet();
         d.Edges.RemoveAll(e => !ids.Contains(e.From) || !ids.Contains(e.To) || e.From == e.To);
-        foreach (var e in d.Edges) e.Label ??= "";
+        foreach (Edge e in d.Edges) e.Label ??= "";
         return d;
     }
 
     public static async Task<Diagram> LoadAsync(Stream stream)
     {
-        using var reader = new StreamReader(stream);
+        using StreamReader reader = new StreamReader(stream);
         return Deserialize(await reader.ReadToEndAsync());
     }
 
     public async Task SaveAsync(Stream stream)
     {
         if (stream.CanSeek) stream.SetLength(0);
-        await using var writer = new StreamWriter(stream);
+        await using StreamWriter writer = new StreamWriter(stream);
         await writer.WriteAsync(Serialize());
     }
 }

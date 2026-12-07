@@ -5,20 +5,20 @@ namespace Flow.Model;
 /// <summary>Pure geometry used for edge routing and hit testing (world coordinates).</summary>
 public static class Geo
 {
-    public const double ParallelEdgeSpacing = 16;
+    public const double PARALLEL_EDGE_SPACING = 16;
 
     public static double Length(Vector v) => Math.Sqrt(v.X * v.X + v.Y * v.Y);
 
     public static Vector Normalize(Vector v)
     {
-        var len = Length(v);
+        double len = Length(v);
         return len < 1e-9 ? new Vector(0, 0) : v / len;
     }
 
     /// <summary>Point where a ray from the node's center in direction <paramref name="dir"/> leaves its shape.</summary>
     public static Point Boundary(Node n, Vector dir)
     {
-        var c = n.Center;
+        Point c = n.Center;
         double a = n.Width / 2, b = n.Height / 2;
         double dx = Math.Abs(dir.X), dy = Math.Abs(dir.Y);
         if (dx < 1e-9 && dy < 1e-9) return c;
@@ -55,24 +55,24 @@ public static class Geo
     /// <summary>Computes the polyline an edge is drawn along, or null if a node is missing.</summary>
     public static List<Point>? EdgePoints(Diagram d, Edge e)
     {
-        var from = d.FindNode(e.From);
-        var to = d.FindNode(e.To);
+        Node? from = d.FindNode(e.From);
+        Node? to = d.FindNode(e.To);
         if (from is null || to is null) return null;
 
         if (e.Style == EdgeStyle.Elbow)
         {
-            var elbow = ElbowRoute(from, to);
+            List<Point>? elbow = ElbowRoute(from, to);
             if (elbow is not null) return elbow;
         }
 
-        var ca = from.Center;
-        var cb = to.Center;
-        var p1 = Boundary(from, cb - ca);
-        var p2 = Boundary(to, ca - cb);
+        Point ca = from.Center;
+        Point cb = to.Center;
+        Point p1 = Boundary(from, cb - ca);
+        Point p2 = Boundary(to, ca - cb);
 
         // Spread out edges that join the same pair of nodes so they don't overlap.
         int count = 0, index = 0;
-        foreach (var other in d.Edges)
+        foreach (Edge other in d.Edges)
         {
             if (other.Style != EdgeStyle.Straight) continue;
             if ((other.From == e.From && other.To == e.To) || (other.From == e.To && other.To == e.From))
@@ -83,10 +83,10 @@ public static class Geo
         }
         if (count > 1)
         {
-            var canonical = e.From.CompareTo(e.To) < 0 ? cb - ca : ca - cb;
-            var dir = Normalize(canonical);
-            var normal = new Vector(-dir.Y, dir.X);
-            var offset = normal * ((index - (count - 1) / 2.0) * ParallelEdgeSpacing);
+            Vector canonical = e.From.CompareTo(e.To) < 0 ? cb - ca : ca - cb;
+            Vector dir = Normalize(canonical);
+            Vector normal = new Vector(-dir.Y, dir.X);
+            Vector offset = normal * ((index - (count - 1) / 2.0) * PARALLEL_EDGE_SPACING);
             p1 += offset;
             p2 += offset;
         }
@@ -96,10 +96,10 @@ public static class Geo
     /// <summary>Orthogonal "Z" route between the facing sides of two nodes.</summary>
     private static List<Point>? ElbowRoute(Node from, Node to)
     {
-        var a = from.Bounds;
-        var b = to.Bounds;
-        var ca = from.Center;
-        var cb = to.Center;
+        Rect a = from.Bounds;
+        Rect b = to.Bounds;
+        Point ca = from.Center;
+        Point cb = to.Center;
         double dx = cb.X - ca.X, dy = cb.Y - ca.Y;
 
         bool hGap = b.Left > a.Right || b.Right < a.Left;
@@ -108,16 +108,16 @@ public static class Geo
 
         if (horizontal)
         {
-            var p1 = new Point(dx > 0 ? a.Right : a.Left, ca.Y);
-            var p2 = new Point(dx > 0 ? b.Left : b.Right, cb.Y);
+            Point p1 = new Point(dx > 0 ? a.Right : a.Left, ca.Y);
+            Point p2 = new Point(dx > 0 ? b.Left : b.Right, cb.Y);
             if (Math.Abs(p1.Y - p2.Y) < 0.5) return [p1, p2];
             double midX = (p1.X + p2.X) / 2;
             return [p1, new Point(midX, p1.Y), new Point(midX, p2.Y), p2];
         }
         if (vGap)
         {
-            var p1 = new Point(ca.X, dy > 0 ? a.Bottom : a.Top);
-            var p2 = new Point(cb.X, dy > 0 ? b.Top : b.Bottom);
+            Point p1 = new Point(ca.X, dy > 0 ? a.Bottom : a.Top);
+            Point p2 = new Point(cb.X, dy > 0 ? b.Top : b.Bottom);
             if (Math.Abs(p1.X - p2.X) < 0.5) return [p1, p2];
             double midY = (p1.Y + p2.Y) / 2;
             return [p1, new Point(p1.X, midY), new Point(p2.X, midY), p2];
@@ -143,7 +143,7 @@ public static class Geo
 
     public static double DistanceToSegment(Point p, Point a, Point b)
     {
-        var ab = b - a;
+        Vector ab = b - a;
         double len2 = ab.X * ab.X + ab.Y * ab.Y;
         if (len2 < 1e-9) return Length(p - a);
         double t = Math.Clamp(((p.X - a.X) * ab.X + (p.Y - a.Y) * ab.Y) / len2, 0, 1);
