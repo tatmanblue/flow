@@ -1,0 +1,160 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ctl="using:Flow.Controls"
+        x:Class="Flow.MainWindow"
+        Title="Flow"
+        Icon="avares://Flow/Assets/flow-256.png"
+        Width="1280" Height="820"
+        MinWidth="720" MinHeight="480"
+        WindowStartupLocation="CenterScreen">
+
+  <Window.Styles>
+    <Style Selector="Button.tool">
+      <Setter Property="Padding" Value="8,4" />
+      <Setter Property="Margin" Value="0,0,4,0" />
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Border.sep">
+      <Setter Property="Width" Value="1" />
+      <Setter Property="Margin" Value="6,4" />
+      <Setter Property="Background" Value="#D9DDE4" />
+    </Style>
+    <Style Selector="TextBlock.caption">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Foreground" Value="#5B6370" />
+      <Setter Property="Margin" Value="0,6,0,0" />
+    </Style>
+  </Window.Styles>
+
+  <DockPanel>
+    <Menu DockPanel.Dock="Top">
+      <MenuItem Header="_File">
+        <MenuItem x:Name="MenuNew" Header="_New" Click="OnNew" />
+        <MenuItem x:Name="MenuOpen" Header="_Open…" Click="OnOpen" />
+        <MenuItem x:Name="MenuSave" Header="_Save" Click="OnSave" />
+        <MenuItem x:Name="MenuSaveAs" Header="Save _As…" Click="OnSaveAs" />
+        <Separator />
+        <MenuItem x:Name="MenuExport" Header="_Export PNG…" Click="OnExportPng" />
+        <Separator />
+        <MenuItem Header="E_xit" Click="OnExit" />
+      </MenuItem>
+      <MenuItem Header="_Edit">
+        <MenuItem x:Name="MenuUndo" Header="_Undo" Click="OnUndo" />
+        <MenuItem x:Name="MenuRedo" Header="_Redo" Click="OnRedo" />
+        <Separator />
+        <MenuItem x:Name="MenuEditText" Header="Edit _Text" Click="OnEditText" />
+        <MenuItem x:Name="MenuDuplicate" Header="_Duplicate" Click="OnDuplicate" />
+        <MenuItem x:Name="MenuDelete" Header="De_lete" Click="OnDelete" />
+        <MenuItem x:Name="MenuSelectAll" Header="Select _All" Click="OnSelectAll" />
+        <Separator />
+        <MenuItem Header="Bring to _Front" Click="OnBringToFront" />
+        <MenuItem Header="Send to _Back" Click="OnSendToBack" />
+      </MenuItem>
+      <MenuItem Header="_Insert">
+        <MenuItem x:Name="MenuAddBox" Header="_Box" Click="OnAddBox" />
+        <MenuItem x:Name="MenuAddTerminal" Header="_Start / End" Click="OnAddTerminal" />
+        <MenuItem x:Name="MenuAddDecision" Header="_Decision" Click="OnAddDecision" />
+        <MenuItem x:Name="MenuAddCircle" Header="_Circle" Click="OnAddCircle" />
+      </MenuItem>
+      <MenuItem Header="_View">
+        <MenuItem x:Name="MenuZoomIn" Header="Zoom _In" Click="OnZoomIn" />
+        <MenuItem x:Name="MenuZoomOut" Header="Zoom _Out" Click="OnZoomOut" />
+        <MenuItem x:Name="MenuActualSize" Header="_Actual Size" Click="OnActualSize" />
+        <MenuItem x:Name="MenuFit" Header="_Fit to Diagram" Click="OnFit" />
+        <Separator />
+        <MenuItem x:Name="MenuShowGrid" Header="Show _Grid" ToggleType="CheckBox" IsChecked="True" Click="OnToggleGrid" />
+        <MenuItem x:Name="MenuSnap" Header="_Snap to Grid" ToggleType="CheckBox" IsChecked="True" Click="OnToggleSnap" />
+      </MenuItem>
+      <MenuItem Header="_Help">
+        <MenuItem Header="_Keyboard &amp; Mouse…" Click="OnHelp" />
+      </MenuItem>
+    </Menu>
+
+    <!-- Toolbar -->
+    <Border DockPanel.Dock="Top" Background="#FFFFFF" BorderBrush="#E1E4E8" BorderThickness="0,0,0,1" Padding="8,6">
+      <StackPanel Orientation="Horizontal">
+        <Button Classes="tool" Click="OnAddBox" ToolTip.Tip="Add a box (B)">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <Rectangle Width="20" Height="13" Fill="White" Stroke="#3D4450" StrokeThickness="1.5" RadiusX="2" RadiusY="2" VerticalAlignment="Center" />
+            <TextBlock Text="Box" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+        <Button Classes="tool" Click="OnAddTerminal" ToolTip.Tip="Add a start / end terminal (T)">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <Rectangle Width="20" Height="12" Fill="#DDF5E3" Stroke="#3D4450" StrokeThickness="1.5" RadiusX="6" RadiusY="6" VerticalAlignment="Center" />
+            <TextBlock Text="Start / End" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+        <Button Classes="tool" Click="OnAddDecision" ToolTip.Tip="Add a decision (D)">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <Path Data="M10,0 L20,7 L10,14 L0,7 Z" Fill="#FFF4CC" Stroke="#3D4450" StrokeThickness="1.5" VerticalAlignment="Center" />
+            <TextBlock Text="Decision" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+        <Button Classes="tool" Click="OnAddCircle" ToolTip.Tip="Add a circle (C)">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <Ellipse Width="14" Height="14" Fill="#DCEBFF" Stroke="#3D4450" StrokeThickness="1.5" VerticalAlignment="Center" />
+            <TextBlock Text="Circle" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+        <Border Classes="sep" />
+        <Button x:Name="UndoButton" Classes="tool" Content="↶ Undo" Click="OnUndo" />
+        <Button x:Name="RedoButton" Classes="tool" Content="↷ Redo" Click="OnRedo" />
+        <Button x:Name="DeleteButton" Classes="tool" Content="✕ Delete" Click="OnDelete" />
+        <Border Classes="sep" />
+        <Button Classes="tool" Content="−" Click="OnZoomOut" ToolTip.Tip="Zoom out" MinWidth="32" />
+        <Button x:Name="ZoomLabel" Classes="tool" Content="100%" Click="OnActualSize" ToolTip.Tip="Actual size" MinWidth="64" />
+        <Button Classes="tool" Content="+" Click="OnZoomIn" ToolTip.Tip="Zoom in" MinWidth="32" />
+        <Button Classes="tool" Content="Fit" Click="OnFit" ToolTip.Tip="Fit to diagram" />
+      </StackPanel>
+    </Border>
+
+    <!-- Status bar -->
+    <Border DockPanel.Dock="Bottom" Background="#FFFFFF" BorderBrush="#E1E4E8" BorderThickness="0,1,0,0" Padding="10,4">
+      <TextBlock x:Name="StatusText" FontSize="12" Foreground="#5B6370" />
+    </Border>
+
+    <!-- Properties panel -->
+    <Border DockPanel.Dock="Right" Width="250" Background="#FFFFFF" BorderBrush="#E1E4E8" BorderThickness="1,0,0,0">
+      <ScrollViewer>
+        <StackPanel Margin="14" Spacing="4">
+          <TextBlock x:Name="PropTitle" FontWeight="SemiBold" FontSize="15" Text="Nothing selected" />
+
+          <StackPanel x:Name="NodePanel" IsVisible="False" Spacing="4">
+            <TextBlock Classes="caption" Text="Text" />
+            <TextBox x:Name="NodeTextBox" AcceptsReturn="True" TextWrapping="Wrap" Height="80" />
+            <TextBlock Classes="caption" Text="Shape" />
+            <ComboBox x:Name="NodeShapeBox" HorizontalAlignment="Stretch">
+              <ComboBoxItem Content="Box" />
+              <ComboBoxItem Content="Start / End" />
+              <ComboBoxItem Content="Decision" />
+              <ComboBoxItem Content="Circle" />
+            </ComboBox>
+            <TextBlock Classes="caption" Text="Fill" />
+            <WrapPanel x:Name="FillSwatches" />
+          </StackPanel>
+
+          <StackPanel x:Name="EdgePanel" IsVisible="False" Spacing="4">
+            <TextBlock Classes="caption" Text="Label" />
+            <TextBox x:Name="EdgeLabelBox" />
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <Button Content="Yes" Click="OnLabelYes" />
+              <Button Content="No" Click="OnLabelNo" />
+              <Button Content="Clear" Click="OnLabelClear" />
+            </StackPanel>
+            <TextBlock Classes="caption" Text="Line style" />
+            <ComboBox x:Name="EdgeStyleBox" HorizontalAlignment="Stretch">
+              <ComboBoxItem Content="Straight" />
+              <ComboBoxItem Content="Elbow" />
+            </ComboBox>
+            <Button Content="⇄ Reverse direction" Click="OnReverseEdge" Margin="0,8,0,0" HorizontalAlignment="Stretch" />
+          </StackPanel>
+
+          <TextBlock x:Name="HintText" Classes="caption" TextWrapping="Wrap" Margin="0,12,0,0" />
+        </StackPanel>
+      </ScrollViewer>
+    </Border>
+
+    <ctl:DiagramView x:Name="Canvas" />
+  </DockPanel>
+</Window>
